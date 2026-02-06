@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Regex Sour Restaurant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@300;400;600&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+    font-family:'Poppins',sans-serif;
+    color:#fff;
+    scroll-behavior:smooth;
+}
+
+/* LOADER */
+.loader{
+    position:fixed;inset:0;
+    background:#050505;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+    transition:opacity .6s ease,visibility .6s ease;
+}
+.loader.hide{
+    opacity:0;
+    visibility:hidden;
+}
+.loader span{
+    color:#f5b400;
+    letter-spacing:4px;
+    font-size:22px;
+    animation:pulse 1.2s infinite;
+}
+@keyframes pulse{
+    0%{opacity:.3}
+    50%{opacity:1}
+    100%{opacity:.3}
+}
+
+/* SCROLL PROGRESS */
+.progress{
+    position:fixed;
+    top:0;
+    left:0;
+    height:3px;
+    width:0%;
+    background:#f5b400;
+    z-index:2000;
+}
+
+/* HEADER */
+header{
+    position:fixed;
+    top:0;
+    width:100%;
+    background:rgba(10,10,10,.6);
+    backdrop-filter:blur(14px);
+    z-index:1000;
+}
+.navbar{
+    max-width:1200px;
+    margin:auto;
+    padding:18px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.logo{
+    font-family:'Playfair Display',serif;
+    letter-spacing:3px;
+}
+nav a{
+    color:#fff;
+    margin-left:25px;
+    text-decoration:none;
+    position:relative;
+    padding-bottom:6px;
+}
+nav a::after{
+    content:"";
+    position:absolute;
+    left:0;
+    bottom:0;
+    width:0;
+    height:2px;
+    background:#f5b400;
+    transition:.3s;
+}
+nav a.active::after,
+nav a:hover::after{
+    width:100%;
+}
+
+/* HERO */
+.hero{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding-top:80px;
+}
+.hero::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+      linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.9)),
+      url("https://images.unsplash.com/photo-1600891964599-f61ba0e24092")
+      center/cover no-repeat;
+    z-index:-1;
+    will-change: transform;
+    transform: translateZ(0);
+}
+.hero h1{
+    font-family:'Playfair Display',serif;
+    font-size:56px;
+}
+.hero p{
+    margin:15px 0 30px;
+    opacity:.85;
+}
+.hero button{
+    padding:12px 35px;
+    border:none;
+    background:#f5b400;
+    border-radius:30px;
+    font-weight:600;
+}
+
+/* FEATURES */
+.features{
+    max-width:1000px;
+    margin:-100px auto 0;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:30px;
+}
+.feature-box{
+    background:rgba(15,15,15,.75);
+    border:1px solid rgba(245,180,0,.35);
+    padding:35px 20px;
+    text-align:center;
+    border-radius:15px;
+}
+.feature-box i{
+    font-size:38px;
+    color:#f5b400;
+    margin-bottom:18px;
+}
+.feature-box h3{
+    font-size:13px;
+    letter-spacing:2px;
+}
+
+/* SECTION */
+.section{
+    padding:120px 10%;
+    background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.9));
+}
+.section-content{
+    max-width:1100px;
+    margin:auto;
+}
+.section h2{
+    text-align:center;
+    font-family:'Playfair Display',serif;
+    font-size:42px;
+    margin-bottom:50px;
+}
+
+/* PREMIUM BOX */
+.premium-box{
+    background:rgba(15,15,15,.75);
+    border:1px solid rgba(245,180,0,.35);
+    border-radius:20px;
+    padding:50px;
+}
+
+/* ABOUT */
+.about-box{
+    display:grid;
+    grid-template-columns:1.2fr .8fr;
+    gap:50px;
+    align-items:center;
+}
+.about-img img{
+    width:100%;
+    border-radius:14px;
+}
+
+/* CHEFS */
+.gallery{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:30px;
+}
+.chef{
+    position:relative;
+    border-radius:15px;
+    overflow:hidden;
+}
+.chef img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+}
+.chef-info{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,.8);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    opacity:0;
+    transition:.4s;
+}
+.chef:hover .chef-info{
+    opacity:1;
+}
+.chef-info p{
+    color:#f5b400;
+    margin-bottom:10px;
+}
+
+/* MENU (NEW STYLE) */
+.menu-list{
+    display:flex;
+    flex-direction:column;
+    gap:30px;
+}
+.menu-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    border-bottom:1px dashed rgba(245,180,0,.3);
+    padding-bottom:20px;
+}
+.menu-item h3{
+    font-size:18px;
+}
+.menu-item p{
+    font-size:14px;
+    opacity:.8;
+    margin-top:6px;
+}
+.menu-price{
+    color:#f5b400;
+    font-size:18px;
+    font-weight:600;
+}
+
+/* CONTACT */
+.contact-box{
+    text-align:center;
+    line-height:2;
+}
+
+/* FOOTER */
+footer{
+    text-align:center;
+    padding:40px;
+    font-size:13px;
+    opacity:.6;
+}
+
+/* REVEAL */
+.reveal{
+    opacity:0;
+    transform:translateY(70px);
+    transition:.8s;
+}
+.reveal.active{
+    opacity:1;
+    transform:none;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+.features{grid-template-columns:repeat(2,1fr);}
+.about-box{grid-template-columns:1fr;}
+}
+@media(max-width:500px){
+.features{grid-template-columns:1fr);}
+.hero h1{font-size:38px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="loader"><span>REGEX SOUR</span></div>
+<div class="progress"></div>
+
+<header>
+<div class="navbar">
+<div class="logo">REGEX SOUR</div>
+<nav>
+<a href="#home" class="active">Home</a>
+<a href="#about">About</a>
+<a href="#menu">Menu</a>
+<a href="#contact">Contact</a>
+</nav>
+</div>
+</header>
+
+<section class="hero" id="home">
+<div>
+<h1>WHERE FIRE MEETS<br>FINE DINING</h1>
+<p>Where dark aesthetics meet rich flavours</p>
+<button>Book a Table</button>
+</div>
+</section>
+
+<section class="features reveal">
+<div class="feature-box"><i class="fa-solid fa-kitchen-set"></i><h3>MASTER CHEFS</h3></div>
+<div class="feature-box"><i class="fa-solid fa-utensils"></i><h3>SIGNATURE RECIPES</h3></div>
+<div class="feature-box"><i class="fa-solid fa-star"></i><h3>PREMIUM QUALITY</h3></div>
+<div class="feature-box"><i class="fa-solid fa-location-dot"></i><h3>CENTRAL LOCATION</h3></div>
+</section>
+
+<section class="section reveal" id="about">
+<div class="section-content">
+<h2>About Us</h2>
+<div class="premium-box about-box">
+<p>Regex Sour is a luxury fine-dining restaurant where bold flavours meet dark modern aesthetics.</p>
+<div class="about-img">
+<img src="https://images.unsplash.com/photo-1559339352-11d035aa65de">
+</div>
+</div>
+</div>
+</section>
+
+<section class="section reveal" id="menu">
+<div class="section-content">
+<h2>Our Menu</h2>
+<div class="premium-box menu-list">
+
+<div class="menu-item">
+<div>
+<h3>Smoked Angus Burger</h3>
+<p>Charcoal bun, aged cheddar, house sauce</p>
+</div>
+<div class="menu-price">₹199</div>
+</div>
+
+<div class="menu-item">
+<div>
+<h3>Creamy Alfredo Pasta</h3>
+<p>Parmesan cream, garlic, herbs</p>
+</div>
+<div class="menu-price">₹249</div>
+</div>
+
+<div class="menu-item">
+<div>
+<h3>Wood Fired Pizza</h3>
+<p>San Marzano tomato, mozzarella, basil</p>
+</div>
+<div class="menu-price">₹299</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section class="section reveal" id="contact">
+<div class="section-content">
+<h2>Contact Us</h2>
+<div class="premium-box contact-box">
+<p>📍 Greater Noida</p>
+<p>📞 +91 98765 43210</p>
+</div>
+</div>
+</section>
+
+<footer>© 2026 Regex Sour Restaurant</footer>
+
+<script>
+window.addEventListener("load", () => {
+  const loader = document.querySelector(".loader");
+  loader.classList.add("hide");
+
+  setTimeout(() => {
+    loader.style.display = "none";
+  }, 600);
+});
+const reveals=document.querySelectorAll(".reveal");
+const sections=document.querySelectorAll("section[id]");
+const navLinks=document.querySelectorAll("nav a");
+
+window.addEventListener("scroll",()=>{
+reveals.forEach(el=>{
+const r=el.getBoundingClientRect();
+if(r.top<innerHeight*0.85 && r.bottom>100){
+el.classList.add("active");
+}else{
+el.classList.remove("active");
+}
+});
+
+document.querySelector(".progress").style.width=
+(scrollY/(document.body.scrollHeight-innerHeight))*100+"%";
+
+sections.forEach(sec=>{
+const r=sec.getBoundingClientRect();
+if(r.top<=150 && r.bottom>=150){
+navLinks.forEach(a=>a.classList.remove("active"));
+document.querySelector(`nav a[href="#${sec.id}"]`)?.classList.add("active");
+}
+});
+});
+</script>
+
+</body>
+</html>
